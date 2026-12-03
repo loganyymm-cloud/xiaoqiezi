@@ -135,4 +135,16 @@ button, input, select { font: inherit; color: inherit; }
 .ticket i { font-style: normal; font-size: 20px; }
 .card.pr h2, .card.pr .no { padding-right: 100px; }
 .card.tp h2, .card.tp .no { padding-right: 120px; }
-@media (max-width: 480px) { .seal { width: 66px; height: 66px; } .seal span { font-size: 27px; } .ticket { width: 128px; height: 56px; } .ticket::before { left: 88px; } .card.tp h2, .card.tp .no { padding-right: 100px; } }
+/* the darkroom: a red film canister with a strip of negatives pulled out */
+.canister { right: 18px; top: 22px; width: 118px; height: 86px; transform: rotate(-7deg); }
+.canister i { position: absolute; left: 0; top: 8px; width: 46px; height: 70px; border-radius: 3px;
+  background: linear-gradient(90deg, #3a0e0b 0%, #b3342a 22%, #ec6a5c 40%, #c8392c 58%, #6e1912 86%, #2a0806 100%); box-shadow: 0 10px 18px rgba(0, 0, 0, .35); }
+.canister i::before, .canister i::after { content: ""; position: absolute; left: -3px; right: -3px; height: 9px; border-radius: 50%; background: linear-gradient(90deg, #2b1f16, #8c6b4c 25%, #f0d2a4 42%, #9c7a56 64%, #2a1d13); }
+.canister i::before { top: -5px; } .canister i::after { bottom: -5px; }
+.canister b { position: absolute; left: 40px; top: 20px; width: 78px; height: 40px; border-radius: 0 3px 3px 0; transform: rotate(4deg); transform-origin: left;
+  background: repeating-linear-gradient(90deg, transparent 0 5px, rgba(40, 6, 4, .75) 5px 10px, transparent 10px 15px) 0 3px / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 5px, rgba(40, 6, 4, .75) 5px 10px, transparent 10px 15px) 0 calc(100% - 3px) / 100% 4px no-repeat,
+    linear-gradient(90deg, rgba(110, 30, 14, .4) 0 2px, transparent 2px 24px) 8px 10px / 26px 20px repeat-x,
+    linear-gradient(180deg, #c4502e, #de7448 50%, #c04a2a); box-shadow: 0 8px 14px rgba(0, 0, 0, .3); }
+.card.dk h2, .card.dk .no { padding-right: 116px; }
+@media (max-width: 480px) { .seal { width: 66px; height: 66px; } .seal span { font-size: 27px; } .ticket { width: 128px; height: 56px; } .ticket::before { left: 88px; } .card.tp h2, .card.tp .no { padding-right: 100px; } .canister { transform: rotate(-7deg) scale(.84); transform-origin: top right; } .card.dk h2, .card.dk .no { padding-right: 100px; } }
