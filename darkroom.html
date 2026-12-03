@@ -1,94 +1,92 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0b0101">
-<title>暗房 No.7</title>
+<meta name="theme-color" content="#060000">
+<title>Darkroom No.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Long+Cang&family=Noto+Serif+SC:wght@400;600&family=Special+Elite&display=swap">
-<link rel="stylesheet" href="darkroom.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reenie+Beanie&display=swap">
+<link rel="stylesheet" href="darkroom.css?v=3">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 </head>
 <body data-scene="letter">
 <div class="room">
-  <div class="table" aria-hidden="true"></div>
+  <div class="desk" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
 
   <header class="hud">
     <div>
-      <a class="home" href="index.html">← 我们的小世界</a>
-      <div class="lab" id="scene-lab">SCENE 01 — 信封</div>
+      <a class="home" href="index.html">← our little world</a>
+      <div class="lab" id="scene-lab">SCENE 01 — THE ENVELOPE</div>
     </div>
     <div class="r">
-      <div class="who" id="who" role="group" aria-label="我是谁"></div>
+      <div class="who" id="who" role="group" aria-label="Who are you"></div>
       <div class="lab" id="scene-count">01 / 04</div>
     </div>
   </header>
 
   <!-- 01 the letter -->
-  <section class="scene letter-scene" id="s-letter" aria-label="信封">
-    <div class="tagline" aria-hidden="true">有些东西<br>需要时间<br>慢慢显影</div>
+  <section class="scene letter-scene" id="s-letter" aria-label="The envelope">
+    <div class="tagline" aria-hidden="true">some things<br>take time<br>to develop</div>
     <article class="letter" id="letter" aria-live="polite">
       <div class="lh"><span>INSIDE · PAGE 1 OF 1</span><span id="l-for">FOR —</span></div>
       <div class="body" id="l-body"></div>
       <div class="sign" id="l-sign"></div>
-      <button class="edit" id="l-edit" type="button">改信</button>
+      <button class="edit" id="l-edit" type="button">EDIT</button>
     </article>
     <div class="ticket" id="ticket" aria-hidden="true"></div>
-    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="拆开信封">
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the envelope">
       <div class="flap"></div>
       <div class="stampmark">DARKROOM<br>No.7</div>
-      <div class="to" id="env-to">给 —</div>
-      <div class="wax">Q</div>
+      <div class="to" id="env-to">for —</div>
+      <div class="wax">L</div>
     </div>
-    <button class="go" id="to-table" type="button">进暗房</button>
+    <button class="go" id="to-table" type="button">to the darkroom</button>
   </section>
 
-  <!-- 02 the rolls -->
-  <section class="scene" id="s-table" aria-label="四卷胶卷">
-    <div class="title"><h1>Four rolls, <i>one us</i></h1><p>每个季节，都卷好了在这里等着</p></div>
-    <div class="cans" id="cans"></div>
-    <button class="go" id="to-sheet" type="button" hidden>去印样</button>
+  <!-- 02 the rolls on the table -->
+  <section class="scene" id="s-table" aria-label="Four rolls">
+    <div class="title"><h1>Four rolls, <i>one us</i></h1><p>four seasons of us, wound tight and waiting</p></div>
+    <div class="tip" id="tip" aria-hidden="true"></div>
+    <div class="canbtns" id="canbtns" role="group" aria-label="Pick a roll"></div>
+    <button class="go" id="to-sheet" type="button" hidden>to the contact sheet</button>
   </section>
 
-  <!-- 02b one roll -->
-  <section class="scene" id="s-roll" aria-label="一卷胶卷">
-    <div class="roll-row" id="roll-row"></div>
-    <div class="lift" id="lift" aria-live="polite"></div>
+  <!-- 02b one roll, pulled out -->
+  <section class="scene" id="s-roll" aria-label="One roll">
+    <div class="liftmeta" id="liftmeta" aria-live="polite"></div>
+    <div class="acts" id="lift-acts"></div>
     <div class="tools" id="roll-tools"></div>
-    <button class="back" id="roll-back" type="button">← 回到桌子</button>
+    <button class="back" id="roll-back" type="button">← back<span class="full"> to the table</span></button>
     <input class="sr" type="file" id="up" accept="image/*" multiple tabindex="-1">
   </section>
 
-  <!-- 03 contact sheet -->
-  <section class="scene" id="s-sheet" aria-label="印样">
-    <div class="rollchips" id="chips" role="group" aria-label="哪一卷"></div>
-    <div class="sheet-wrap"><div class="paper" id="paper"></div></div>
-    <div class="pens" id="pens" role="group" aria-label="笔"></div>
-    <button class="back" id="sheet-back" type="button">← 回到桌子</button>
-    <button class="go" id="to-tray" type="button" hidden>去显影</button>
+  <!-- 03 the contact sheet -->
+  <section class="scene" id="s-sheet" aria-label="Contact sheet">
+    <div class="rollchips" id="chips" role="group" aria-label="Which roll"></div>
+    <div class="penlabs" id="penlabs"></div>
+    <button class="back" id="sheet-back" type="button">← back<span class="full"> to the table</span></button>
+    <button class="go" id="to-tray" type="button" hidden>now, let’s print them</button>
   </section>
 
   <!-- 04 the tray -->
-  <section class="scene" id="s-tray" aria-label="显影盘">
-    <div class="line" aria-hidden="true"></div>
-    <div class="hang" id="hang"></div>
-    <div class="bench">
-      <div class="stack" id="stack" role="button" tabindex="0"><i></i><i></i><i></i><span class="tt">DARKROOM SEVEN · RC PAPER</span><span class="ct" id="stack-ct">还剩: 0</span></div>
-      <div class="tray" id="tray"><div class="liquid" id="liquid"></div></div>
-      <div class="tongs" id="tongs" role="button" tabindex="0" aria-label="夹子"><i></i><i></i></div>
-      <div class="bottles" aria-hidden="true">
-        <span class="bottle c-cream" style="left:0;bottom:30%"></span><span class="bottle c-red" style="left:50%;bottom:36%"></span>
-        <span class="bottle c-green" style="left:8%;bottom:0"></span><span class="bottle c-black" style="left:56%;bottom:4%"></span>
-      </div>
-    </div>
+  <section class="scene" id="s-tray" aria-label="The tray">
     <div class="pview" id="pview"></div>
-    <button class="back" id="tray-back" type="button">← 回到印样</button>
-    <button class="go" id="to-letter" type="button" hidden>回到信</button>
+    <button class="back" id="tray-back" type="button">← back<span class="full"> to the sheet</span></button>
+    <button class="go" id="to-letter" type="button" hidden>back to the letter</button>
   </section>
 
   <p class="hint" id="hint"></p>
+  <div class="loading" id="loading">developing…</div>
 </div>
 
 <div class="modal" id="modal" hidden></div>
@@ -98,6 +96,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=1794930658"></script>
-<script src="darkroom.js?v=1"></script>
+<script type="module" src="darkroom.js?v=3"></script>
 </body>
 </html>
