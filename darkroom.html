@@ -8,8 +8,8 @@
 <title>Darkroom No.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reenie+Beanie&display=swap">
-<link rel="stylesheet" href="darkroom.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Long+Cang&family=Noto+Serif+SC:wght@400;600&family=Reenie+Beanie&display=swap">
+<link rel="stylesheet" href="darkroom.css?v=4">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -25,20 +25,20 @@
 
   <header class="hud">
     <div>
-      <a class="home" href="index.html">← our little world</a>
+      <a class="home" id="i-home" href="index.html">← our little world</a>
       <div class="lab" id="scene-lab">SCENE 01 — THE ENVELOPE</div>
     </div>
     <div class="r">
-      <div class="who" id="who" role="group" aria-label="Who are you"></div>
+      <div class="pills"><button class="lang" id="lang" type="button" aria-label="中文 / English">中文</button><div class="who" id="who" role="group" aria-label="Who are you"></div></div>
       <div class="lab" id="scene-count">01 / 04</div>
     </div>
   </header>
 
   <!-- 01 the letter -->
   <section class="scene letter-scene" id="s-letter" aria-label="The envelope">
-    <div class="tagline" aria-hidden="true">some things<br>take time<br>to develop</div>
+    <div class="tagline" id="i-tag" aria-hidden="true">some things<br>take time<br>to develop</div>
     <article class="letter" id="letter" aria-live="polite">
-      <div class="lh"><span>INSIDE · PAGE 1 OF 1</span><span id="l-for">FOR —</span></div>
+      <div class="lh"><span id="i-page">INSIDE · PAGE 1 OF 1</span><span id="l-for">FOR —</span></div>
       <div class="body" id="l-body"></div>
       <div class="sign" id="l-sign"></div>
       <button class="edit" id="l-edit" type="button">EDIT</button>
@@ -55,7 +55,7 @@
 
   <!-- 02 the rolls on the table -->
   <section class="scene" id="s-table" aria-label="Four rolls">
-    <div class="title"><h1>Four rolls, <i>one us</i></h1><p>four seasons of us, wound tight and waiting</p></div>
+    <div class="title"><h1 id="i-h1">Four rolls, <i>one us</i></h1><p id="i-sub">four seasons of us, wound tight and waiting</p></div>
     <div class="tip" id="tip" aria-hidden="true"></div>
     <div class="canbtns" id="canbtns" role="group" aria-label="Pick a roll"></div>
     <button class="go" id="to-sheet" type="button" hidden>to the contact sheet</button>
@@ -96,6 +96,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=1794930658"></script>
-<script type="module" src="darkroom.js?v=3"></script>
+<script type="module" src="darkroom.js?v=4"></script>
 </body>
 </html>

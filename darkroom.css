@@ -2,10 +2,10 @@
 :root {
   --hint: #f0473f;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --scrawl: "Reenie Beanie", "Caveat", cursive;
-  --hand: "Caveat", "Reenie Beanie", cursive;
-  --type: "Courier Prime", "Courier New", monospace;
+  --serif: "Instrument Serif", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --scrawl: "Reenie Beanie", "Long Cang", "Caveat", cursive;
+  --hand: "Caveat", "Long Cang", "Reenie Beanie", cursive;
+  --type: "Courier Prime", "Courier New", "Noto Serif SC", monospace;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -37,6 +37,11 @@ body:not([data-scene="letter"]) #gl { opacity: 1; }
 .hud .home { display: inline-block; margin-bottom: 6px; font: 500 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 232, 222, .32); text-decoration: none; }
 .hud .home:hover { color: rgba(255, 232, 222, .75); }
 .hud .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.pills { display: inline-flex; gap: 6px; align-items: center; }
+.lang { font: 500 10.5px/1 var(--mono); letter-spacing: .08em; padding: 7px 11px; border-radius: 999px; color: rgba(255, 232, 222, .72); background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 220, 210, .14); }
+.lang:hover { color: #fff; border-color: rgba(240, 71, 63, .6); }
+html[lang="zh-CN"] .hint, html[lang="zh-CN"] .go { letter-spacing: .04em; font-size: clamp(21px, 2.2vw, 26px); }
+html[lang="zh-CN"] .letter .body { line-height: 2; letter-spacing: .04em; }
 .who { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 220, 210, .1); }
 .who b { font: 500 9.5px/1 var(--mono); letter-spacing: .14em; color: rgba(255, 232, 222, .38); padding: 6px 4px 6px 8px; }
 .who button { white-space: nowrap; font: 500 10.5px/1 var(--mono); letter-spacing: .06em; padding: 6px 10px; border-radius: 999px; color: rgba(255, 232, 222, .55); }

@@ -23,6 +23,61 @@ function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.h
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* ---------- English (default) or Chinese ---------- */
+let lang = 'en';
+try { if (localStorage.getItem('qzm-dr-lang') === 'zh') lang = 'zh'; } catch (e) { /* fine */ }
+const zh = () => lang === 'zh';
+const ZH = {
+  'Pick who you are first — top right': '先在右上角选一下你是谁',
+  'No connection — not saved': '连不上数据库，没存上',
+  'Couldn’t save — try again': '没存上，再试一次',
+  'No connection — can’t load photos': '连不上数据库，装不了照片',
+  'One photo couldn’t be loaded': '有一张没装进去',
+  'Taken off the roll': '从胶卷里拿掉了',
+  'Couldn’t remove it — try again': '没删掉，再试一次',
+  'This part needs WebGL, which this browser has turned off.': '这部分需要 WebGL，这个浏览器把它关掉了。',
+  'This needs WebGL — the table can’t be drawn in this browser.': '这里需要 WebGL，这个浏览器画不出桌子。',
+  'Can’t reach the database — looking only.': '连不上数据库，现在只能看看。',
+  'Lost the connection — try a refresh.': '同步断开了，刷新一下试试。',
+  'Couldn’t read the photos — try a refresh.': '照片读不出来，刷新一下试试。',
+  'tap to open': '点一下，拆开它',
+  'Letter saved': '信改好了',
+  'pick one': '挑一卷',
+  'pick one and load your photos': '挑一卷，把照片装进去',
+  'this one’s empty — load some photos': '这卷还空着，先装几张照片',
+  'drag to pull it out, tap one to develop': '往外拉出来，点一格让它显影',
+  'Renamed': '改好了',
+  'tap again to put it back': '再点一下，放回去',
+  'Saved': '存好了',
+  'nothing on this roll yet': '这卷还没有照片',
+  'the pencil rubs things out': '铅笔可以擦掉',
+  'a heart just means you love it': '画个爱心，只是说你很喜欢',
+  'circle the ones to print. a heart just means you love it.': '圈出想洗的。画个爱心，只是说你很喜欢。',
+  'wait for it…': '等它慢慢出来……',
+  'now the tongs': '现在用夹子',
+  'tap the paper for the next one': '点相纸，洗下一张',
+  'tap the paper to start': '点一下相纸，开始显影',
+  'all dry. tap a print to read the back': '都晾干了，点一张看看背面',
+  'circle a few on the contact sheet first': '先去印样上圈几张',
+  'Circle a few on the contact sheet first': '先去印样上圈几张',
+  'tap again to hang it back': '再点一下，挂回去',
+  'Taken down — you can print it again': '取下来了，可以再洗一次',
+  '+ load photos': '+ 装照片', 'rename': '改名字', 'contact sheet': '看印样',
+  'write a line': '写一句', 'tap again to remove': '再点一次就删掉', 'take it off the roll': '从胶卷里拿掉',
+  'a line for this frame': '给这一格写一句', 'A line for this frame': '这一格的一句话', 'Date taken': '拍的日子',
+  'cancel': '算了', 'save': '存好', 'no words yet': '还没写一句',
+  'Edit the letter': '改一下这封信', 'To': '写给谁', 'The letter (“Dear …,” goes on top by itself)': '信（「亲爱的 …：」会自动加在最前面）', 'Signed': '署名',
+  'Name this roll': '给这卷起名字', 'Name on the canister': '罐子上的名字', 'ISO (just for looks)': 'ISO（只是好看）',
+  'BACK OF THE PRINT': '照片背面', 'write something on the back': '写在照片背面的话', 'Back of the print': '照片背面',
+  'CANCEL': '算了', 'DONE': '写好了', 'nothing on the back yet — tap to write': '背面还空着，点这里写几句', 'TAKE DOWN': '取下来',
+  'the red one circles': '红笔：圈出想洗的', 'the pink one draws hearts': '粉笔：画爱心', 'the pencil rubs out': '铅笔：擦掉',
+  'handle with love': '小心轻放', 'DEVELOP': '显影', 'PRINTS': '加印', 'MATTE': '哑光', 'GLOSSY': '光面', 'DARKROOM SEVEN': '暗房七号',
+  "I'M": '我是', 'nothing here yet': '这卷还空着', 'nothing on this roll yet ': '这卷还没有照片',
+};
+const tr = (s) => (lang === 'zh' && ZH[s] != null ? ZH[s] : s);
+const ZH_ROLL = { r1: '初见', r2: '慢日子', r3: '远方', r4: '还是我们' };
+const HAND = '"Reenie Beanie", "Long Cang", cursive';
+
 /* ======================================================================
    who, data, database
    ====================================================================== */
@@ -31,7 +86,7 @@ try { me = localStorage.getItem('qzm-me'); } catch (e) { /* storage off */ }
 if (me !== 'a' && me !== 'b') me = null;
 function renderWho() {
   const box = $('who'); box.textContent = '';
-  box.appendChild(el('b', null, "I'M"));
+  box.appendChild(el('b', null, tr("I'M")));
   ['a', 'b'].forEach((w) => {
     const b = el('button', null, NAMES[w]); b.type = 'button'; b.setAttribute('aria-pressed', String(me === w));
     b.onclick = () => { me = w; try { localStorage.setItem('qzm-me', w); } catch (e) { /* fine */ } renderWho(); };
@@ -39,8 +94,8 @@ function renderWho() {
   });
 }
 let toastT = 0;
-function toast(t) { const x = $('toast'); x.textContent = t; x.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => x.classList.remove('on'), 2600); }
-function banner(t) { const b = $('banner'); if (t) { b.textContent = t; b.hidden = false; } else b.hidden = true; }
+function toast(t) { const x = $('toast'); x.textContent = tr(t); x.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => x.classList.remove('on'), 2600); }
+function banner(t) { const b = $('banner'); if (t) { b.textContent = tr(t); b.hidden = false; } else b.hidden = true; }
 function needMe() { if (me) return true; toast('Pick who you are first — top right'); return false; }
 
 const ROLLS = [
@@ -57,7 +112,7 @@ function adopt(x) { D = { letter: x.letter || null, rolls: x.rolls || {}, count:
 try { const cached = JSON.parse(localStorage.getItem('qzm-dr') || 'null'); if (cached) adopt(cached); } catch (e) { /* fresh */ }
 function roll(id) {
   const base = ROLLS.find((r) => r.id === id) || ROLLS[0], o = D.rolls[id] || {};
-  return Object.assign({}, base, { n: ROLLS.indexOf(base) + 1, name: o.name || base.name, iso: o.iso || base.iso });
+  return Object.assign({}, base, { n: ROLLS.indexOf(base) + 1, name: o.name || (zh() ? ZH_ROLL[base.id] : base.name), iso: o.iso || base.iso, custom: !!o.name });
 }
 function framesOf(rid) {
   return Object.values(frames).filter((f) => f.roll === rid)
@@ -122,8 +177,8 @@ async function addPhotos(rid, files) {
   if (!db) { toast('No connection — can’t load photos'); return; }
   const room = MAX - framesOf(rid).length;
   const list = Array.from(files || []).slice(0, Math.max(0, room));
-  if (!list.length) { toast('This roll is full — ' + MAX + ' frames'); return; }
-  if (files.length > list.length) toast('A roll holds ' + MAX + ' — loaded ' + list.length);
+  if (!list.length) { toast(zh() ? '这卷已经满 ' + MAX + ' 格了' : 'This roll is full — ' + MAX + ' frames'); return; }
+  if (files.length > list.length) toast(zh() ? '一卷最多 ' + MAX + ' 格，这次装了 ' + list.length + ' 张' : 'A roll holds ' + MAX + ' — loaded ' + list.length);
   uploading[rid] = (uploading[rid] || 0) + list.length; document.body.classList.add('wait');
   let ok = 0;
   for (const file of list) {
@@ -141,7 +196,7 @@ async function addPhotos(rid, files) {
     uploading[rid]--;
   }
   document.body.classList.remove('wait');
-  if (ok) { const o = { count: {} }; o.count[rid] = FV.increment(ok); put(o).catch(() => {}); toast('Loaded ' + ok + (ok > 1 ? ' photos' : ' photo') + ' — pull it out'); }
+  if (ok) { const o = { count: {} }; o.count[rid] = FV.increment(ok); put(o).catch(() => {}); toast(zh() ? '装好了 ' + ok + ' 张，拉出来看看' : 'Loaded ' + ok + (ok > 1 ? ' photos' : ' photo') + ' — pull it out'); }
 }
 function removeFrame(id) {
   const f = frames[id]; if (!f || !db) return;
@@ -258,9 +313,10 @@ function labelDraw(c, r, meta) {
   g.globalAlpha = 1;
   // printed along the canister, centred on the front
   g.save(); g.translate(W * .5, H * .47); g.rotate(Math.PI / 2);
-  let fs = 230; g.font = 'italic 400 ' + fs + 'px "Instrument Serif", Georgia, serif';
+  const cjk = /[\u3000-\u9fff]/.test(r.name), face = (n) => (cjk ? '600 ' + n + 'px "Noto Serif SC", "Songti SC", serif' : 'italic 400 ' + n + 'px "Instrument Serif", Georgia, serif');
+  let fs = cjk ? 170 : 230; g.font = face(fs);
   const w = g.measureText(r.name).width; if (w > H * .82) fs = Math.floor(fs * H * .82 / w);
-  g.font = 'italic 400 ' + fs + 'px "Instrument Serif", Georgia, serif';
+  g.font = face(fs);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = r.ink; g.fillText(r.name, 0, 0);
   g.font = '500 30px "IBM Plex Mono", monospace'; g.fillStyle = r.sub;
   g.fillText('ROLL ' + pad(r.n) + ' · ' + r.iso + ' · ' + MAX + ' EXP', 0, fs * .5 + 34);
@@ -270,7 +326,7 @@ function labelDraw(c, r, meta) {
   // the name again, small, round the back
   [[W * .02, -4], [W * .98, 4]].forEach((p) => {
     g.save(); g.translate(p[0], H * .47); g.rotate(Math.PI / 2); g.globalAlpha = .55;
-    g.font = 'italic 400 70px "Instrument Serif", Georgia, serif'; g.fillStyle = r.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.name, 0, p[1]);
+    g.font = /[\u3000-\u9fff]/.test(r.name) ? '600 52px "Noto Serif SC", serif' : 'italic 400 70px "Instrument Serif", Georgia, serif'; g.fillStyle = r.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.name, 0, p[1]);
     g.restore();
   });
 }
@@ -399,7 +455,7 @@ function frameDraw(c, f, n, r, img) {
   if (img) g.drawImage(tone(cover(img, 304, 324), 'neg'), 28, 78);
   else {
     g.fillStyle = 'rgba(80,16,8,.55)'; g.fillRect(28, 78, 304, 324);
-    if (!f && n === 1) { g.font = '400 44px "Reenie Beanie", cursive'; g.fillStyle = 'rgba(255,214,186,.6)'; g.textAlign = 'center'; g.fillText('nothing here yet', 180, 250); }
+    if (!f && n === 1) { g.font = (zh() ? '400 40px ' : '400 44px ') + HAND; g.fillStyle = 'rgba(255,214,186,.6)'; g.textAlign = 'center'; g.fillText(tr('nothing here yet'), 180, 250); }
   }
   const sh = g.createLinearGradient(0, 0, W, H); sh.addColorStop(0, 'rgba(255,255,255,.07)'); sh.addColorStop(.6, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
 }
@@ -418,7 +474,7 @@ function stripMat(map, alpha) {
 function depthMat(map) { return new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, clippingPlanes: [clip], map: map || null, alphaTest: map ? .5 : 0 }); }
 function buildStrip() {
   const r = roll(curRoll), fs = framesOf(curRoll);
-  const k = [r.id, r.name, r.iso].concat(fs.map((f) => f.id + ':' + (f.thumb || '').length)).join('|');
+  const k = [r.id, r.name, r.iso, lang].concat(fs.map((f) => f.id + ':' + (f.thumb || '').length)).join('|');
   if (strip.key === k && strip.roll === curRoll) return;
   const sameRoll = strip.roll === curRoll;
   strip.key = k; strip.roll = curRoll;
@@ -519,12 +575,12 @@ function drawSheet(now) {
   const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#f4efe5'); bg.addColorStop(1, '#e7e0d2'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const R2 = rnd(7); for (let k = 0; k < 1600; k++) { g.fillStyle = R2() < .5 ? 'rgba(120,100,80,.05)' : 'rgba(255,255,255,.12)'; g.fillRect(R2() * W, R2() * H, 3, 1.5); }
   g.font = '500 30px "IBM Plex Mono", monospace'; g.fillStyle = 'rgba(30,25,20,.72)'; g.textBaseline = 'middle'; g.textAlign = 'left';
-  g.fillText((r.name + ' · ISO ' + r.iso + ' · CONTACT SHEET').toUpperCase(), Lo.m, Lo.m + 20);
+  g.fillText((r.name + ' · ISO ' + r.iso + (zh() ? ' · 印样' : ' · CONTACT SHEET')).toUpperCase(), Lo.m, Lo.m + 20);
   g.textAlign = 'right'; g.fillText('ROLL ' + pad(r.n), W - Lo.m, Lo.m + 20);
   S.rects = [];
   if (!fs.length) {
-    g.textAlign = 'center'; g.font = '400 90px "Reenie Beanie", cursive'; g.fillStyle = '#a3302b';
-    g.fillText('nothing on this roll yet', W / 2, H / 2 + 20);
+    g.textAlign = 'center'; g.font = (zh() ? '400 76px ' : '400 90px ') + HAND; g.fillStyle = '#a3302b';
+    g.fillText(tr('nothing on this roll yet'), W / 2, H / 2 + 20);
   }
   for (let row = 0; row < Lo.rows && fs.length; row++) {
     const y = Lo.m + Lo.head + row * (Lo.stripH + 30);
@@ -554,7 +610,7 @@ function drawSheet(now) {
 }
 function buildSheet() {
   const fs = framesOf(sheetRoll), Lo = sheetLayout(fs.length);
-  const k = [sheetRoll, Lo.W, Lo.H, Lo.per].join('|');
+  const k = [sheetRoll, Lo.W, Lo.H, Lo.per, lang].join('|');
   if (sheet.key !== k) {
     sheet.key = k;
     if (sheet.tex) sheet.tex.dispose();
@@ -598,7 +654,7 @@ function stackDraw() {
   const c = tray.stackCanvas, g = c.getContext('2d'), q = trayQueue().length;
   g.fillStyle = '#efe4cd'; g.fillRect(0, 0, c.width, c.height);
   g.font = '500 20px "IBM Plex Mono", monospace'; g.fillStyle = 'rgba(70,50,35,.55)'; g.textAlign = 'left'; g.fillText('DARKROOM SEVEN · RC PAPER', 30, 52);
-  g.font = '400 92px "Reenie Beanie", cursive'; g.fillStyle = '#b4262b'; g.save(); g.translate(46, 170); g.rotate(-.06); g.fillText('yours: ' + q, 0, 0); g.restore();
+  g.font = (zh() ? '400 76px ' : '400 92px ') + HAND; g.fillStyle = '#b4262b'; g.save(); g.translate(46, 170); g.rotate(-.06); g.fillText((zh() ? '还剩：' : 'yours: ') + q, 0, 0); g.restore();
   tray.stackTex.needsUpdate = true;
 }
 function buildTray() {
@@ -724,14 +780,16 @@ function moveCam(name, ms) {
    ====================================================================== */
 let view = null, curRoll = 'r1', sheetRoll = null, tool = 'circle', busy = false;
 const LABELS = { letter: 'SCENE 01 — THE ENVELOPE', table: 'SCENE 02 — THE ROLLS', roll: 'SCENE 02 — THE ROLLS', sheet: 'SCENE 03 — THE CONTACT SHEET', tray: 'SCENE 04 — THE TRAY' };
-function setHint(t) { const h = $('hint'); if (h.textContent === t) { h.classList.toggle('off', !t); return; } h.classList.add('off'); setTimeout(() => { h.textContent = t || ''; h.classList.toggle('off', !t); }, t ? 220 : 0); }
+const LABELS_ZH = { letter: 'SCENE 01 — 信封', table: 'SCENE 02 — 胶卷', roll: 'SCENE 02 — 胶卷', sheet: 'SCENE 03 — 印样', tray: 'SCENE 04 — 显影盘' };
+let hintKey = '';
+function setHint(k) { hintKey = k || ''; const t = tr(hintKey), h = $('hint'); if (h.textContent === t) { h.classList.toggle('off', !t); return; } h.classList.add('off'); setTimeout(() => { h.textContent = t || ''; h.classList.toggle('off', !t); }, t ? 220 : 0); }
 function hud() {
-  $('scene-lab').textContent = LABELS[view] || '';
+  $('scene-lab').textContent = (zh() ? LABELS_ZH : LABELS)[view] || '';
   const r = $('scene-count'), c = counts();
   if (view === 'letter') r.textContent = '01 / 04';
-  else if (view === 'table' || view === 'roll') r.textContent = ROLLS.length + ' ROLLS · ' + allCount() + ' FRAMES';
-  else if (view === 'sheet') r.textContent = c.circle + ' CIRCLED · ' + c.heart + ' ♥';
-  else if (view === 'tray') { const q = trayQueue().length + (trayId ? 1 : 0); r.textContent = c.printed + ' OF ' + (c.printed + q) + ' DRY'; }
+  else if (view === 'table' || view === 'roll') r.textContent = zh() ? ROLLS.length + ' 卷胶卷 · ' + allCount() + ' 格' : ROLLS.length + ' ROLLS · ' + allCount() + ' FRAMES';
+  else if (view === 'sheet') r.textContent = zh() ? '圈了 ' + c.circle + ' 张 · ♥ ' + c.heart : c.circle + ' CIRCLED · ' + c.heart + ' ♥';
+  else if (view === 'tray') { const q = trayQueue().length + (trayId ? 1 : 0); r.textContent = zh() ? '晾干 ' + c.printed + ' / ' + (c.printed + q) : c.printed + ' OF ' + (c.printed + q) + ' DRY'; }
 }
 function go(name, opts) {
   opts = opts || {};
@@ -768,28 +826,29 @@ addEventListener('popstate', route);
 
 /* ---------- 01 the letter ---------- */
 const DEFAULT_BODY = "I'm not good at saying these things out loud,\nso I kept them on film instead.\n\nTwenty-four frames.\nA little grainy, a little too warm,\nnever quite in focus.\n\nThat's us, I think.";
+const DEFAULT_BODY_ZH = '有些话我当面说不好，\n所以把它们放进了胶卷里。\n\n二十四格，\n有点颗粒，有点太暖，\n总是对不太准焦。\n\n我想，这就是我们。';
 let typing = null, opened = false;
 try { opened = sessionStorage.getItem('qzm-dr-open') === '1'; } catch (e) { /* fine */ }
-function letter() { const L2 = D.letter || {}; return { to: L2.to || NAMES.b, body: L2.body != null ? L2.body : DEFAULT_BODY, sign: L2.sign || NAMES.a }; }
-function letterText() { const L2 = letter(); return 'Dear ' + L2.to + ',\n\n' + L2.body; }
+function letter() { const L2 = D.letter || {}; return { to: L2.to || NAMES.b, body: L2.body != null ? L2.body : (zh() ? DEFAULT_BODY_ZH : DEFAULT_BODY), sign: L2.sign || NAMES.a }; }
+function letterText() { const L2 = letter(); return (zh() ? '亲爱的 ' + L2.to + '：' : 'Dear ' + L2.to + ',') + '\n\n' + L2.body; }
 function renderTicket() {
   const t = $('ticket'), L2 = letter(), fs = Object.values(frames).sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1));
   const first = fs[0] && fs[0].date ? new Date(fs[0].date + 'T12:00:00') : new Date((D.letter && D.letter.at) || Date.now());
   const c = counts();
   t.textContent = '';
   const h = el('h3'); h.append('Darkroom ', el('small', null, 'No.7')); t.appendChild(h);
-  const r1 = el('div', 'row'); r1.append('NAME ', el('i', null, L2.to), ' DATE IN ', el('i', null, first.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }))); t.appendChild(r1);
-  t.appendChild(el('div', 'row', ROLLS.length + ' ROLLS · ' + allCount() + ' EXP · COLOUR'));
+  const r1 = el('div', 'row'); r1.append(zh() ? '名字 ' : 'NAME ', el('i', null, L2.to), zh() ? ' 送洗 ' : ' DATE IN ', el('i', null, zh() ? (first.getMonth() + 1) + '月' + first.getDate() + '日' : first.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }))); t.appendChild(r1);
+  t.appendChild(el('div', 'row', zh() ? ROLLS.length + ' 卷 · ' + allCount() + ' 张 · 彩色' : ROLLS.length + ' ROLLS · ' + allCount() + ' EXP · COLOUR'));
   const ch = el('div', 'checks');
-  [['DEVELOP', true], ['PRINTS', c.printed > 0], ['MATTE', false], ['GLOSSY', true]].forEach((x) => ch.appendChild(el('span', x[1] ? 'x' : '', x[0])));
+  [['DEVELOP', true], ['PRINTS', c.printed > 0], ['MATTE', false], ['GLOSSY', true]].forEach((x) => ch.appendChild(el('span', x[1] ? 'x' : '', tr(x[0]))));
   t.appendChild(ch);
-  t.appendChild(el('div', 'love', 'handle with love'));
-  const st = el('div', 'stamp', 'PROCESSED'); st.appendChild(el('small', null, 'DARKROOM SEVEN')); t.appendChild(st);
+  t.appendChild(el('div', 'love', tr('handle with love')));
+  const st = el('div', 'stamp', 'PROCESSED'); st.appendChild(el('small', null, tr('DARKROOM SEVEN'))); t.appendChild(st);
 }
 function renderLetter() {
   const L2 = letter();
-  $('env-to').textContent = 'for ' + L2.to;
-  $('l-for').textContent = 'FOR ' + L2.to;
+  $('env-to').textContent = (zh() ? '给 ' : 'for ') + L2.to;
+  $('l-for').textContent = (zh() ? '给 ' : 'FOR ') + L2.to;
   $('l-sign').textContent = '— ' + L2.sign;
   document.querySelector('.envelope .wax').textContent = (L2.sign || 'L').trim().charAt(0).toUpperCase();
   renderTicket();
@@ -812,7 +871,7 @@ function typeLetter() {
     i++; node.data = text.slice(0, i);
     if (i >= text.length) { finish(); return; }
     const ch = text.charAt(i - 1);
-    typing = setTimeout(step, ch === '\n' ? 280 : ch === ',' || ch === '.' ? 200 : 42 + Math.random() * 40);
+    typing = setTimeout(step, ch === '\n' ? 280 : ',.，。：'.includes(ch) ? 200 : (zh() ? 90 : 42) + Math.random() * 40);
   }
   typing = setTimeout(step, 900);
   $('letter').onclick = (e) => { if (typing && !e.target.closest('.edit')) finish(); };
@@ -829,10 +888,10 @@ $('to-table').onclick = () => { if (!opened) { openEnvelope(); return; } go('tab
 $('l-edit').onclick = (e) => {
   e.stopPropagation(); if (!needMe()) return;
   const L2 = letter();
-  modal('Edit the letter', [
-    { k: 'to', lab: 'To', v: L2.to, max: 24 },
-    { k: 'body', lab: 'The letter (“Dear …,” goes on top by itself)', v: L2.body, area: true, max: 900 },
-    { k: 'sign', lab: 'Signed', v: L2.sign, max: 24 },
+  modal(tr('Edit the letter'), [
+    { k: 'to', lab: tr('To'), v: L2.to, max: 24 },
+    { k: 'body', lab: tr('The letter (“Dear …,” goes on top by itself)'), v: L2.body, area: true, max: 900 },
+    { k: 'sign', lab: tr('Signed'), v: L2.sign, max: 24 },
   ], (v) => put({ letter: { to: v.to.trim() || NAMES.b, body: v.body.replace(/\s+$/, ''), sign: v.sign.trim() || NAMES.a, by: me, at: Date.now() } }).then(() => {
     if (typing) { clearTimeout(typing); typing = null; }
     $('l-body').removeAttribute('data-done'); toast('Letter saved');
@@ -853,8 +912,11 @@ function enterTable(prev, fast) {
   const ps = penSpot(); penDeco.position.set(ps[0], 0, ps[1]); penDeco.rotation.y = ps[2];
   moveCam('table', fast ? 0 : 1400);
   $('to-sheet').hidden = !allCount();
+  enterTableText();
+}
+function enterTableText() {
   const box = $('canbtns'); box.textContent = '';
-  ROLLS.forEach((r) => { const b = el('button', null, 'Open ' + roll(r.id).name + ' (' + framesOf(r.id).length + ' frames)'); b.type = 'button'; b.onclick = () => pickRoll(r.id); box.appendChild(b); });
+  ROLLS.forEach((r) => { const n = framesOf(r.id).length, b = el('button', null, zh() ? '打开「' + roll(r.id).name + '」（' + n + ' 格）' : 'Open ' + roll(r.id).name + ' (' + n + ' frames)'); b.type = 'button'; b.onclick = () => pickRoll(r.id); box.appendChild(b); });
   setHint(allCount() ? 'pick one' : 'pick one and load your photos');
 }
 function pickRoll(rid) { if (busy) return; go('roll', { roll: rid }); }
@@ -902,10 +964,10 @@ async function enterRoll(prev, fast) {
 }
 function renderRollTools() {
   const r = roll(curRoll), fs = framesOf(r.id), tools = $('roll-tools'); tools.textContent = '';
-  const add = el('button', 'tool' + (fs.length ? '' : ' main'), uploading[r.id] ? 'loading ' + uploading[r.id] + '…' : '+ load photos'); add.type = 'button'; add.onclick = pickPhotos;
-  const nm = el('button', 'tool', 'rename'); nm.type = 'button'; nm.onclick = renameRoll;
+  const add = el('button', 'tool' + (fs.length ? '' : ' main'), uploading[r.id] ? (zh() ? '装片中 ' : 'loading ') + uploading[r.id] + '…' : tr('+ load photos')); add.type = 'button'; add.onclick = pickPhotos;
+  const nm = el('button', 'tool', tr('rename')); nm.type = 'button'; nm.onclick = renameRoll;
   tools.append(add, nm);
-  if (fs.length) { const sh = el('button', 'tool', 'contact sheet'); sh.type = 'button'; sh.onclick = () => go('sheet', { roll: r.id }); tools.appendChild(sh); }
+  if (fs.length) { const sh = el('button', 'tool', tr('contact sheet')); sh.type = 'button'; sh.onclick = () => go('sheet', { roll: r.id }); tools.appendChild(sh); }
 }
 function pickPhotos() { if (!needMe()) return; $('up').value = ''; $('up').click(); }
 $('up').onchange = () => { addPhotos(curRoll, $('up').files).then(renderRollTools); renderRollTools(); };
@@ -913,10 +975,10 @@ $('roll-back').onclick = () => go('table');
 function renameRoll() {
   if (!needMe()) return;
   const r = roll(curRoll);
-  modal('Name this roll', [
-    { k: 'name', lab: 'Name on the canister', v: r.name, max: 22 },
-    { k: 'iso', lab: 'ISO (just for looks)', v: String(r.iso), max: 4 },
-  ], (v) => { const o = { rolls: {} }; o.rolls[curRoll] = { name: v.name.trim() || roll(curRoll).name, iso: parseInt(v.iso, 10) || r.iso }; return put(o).then(() => toast('Renamed')); });
+  modal(tr('Name this roll'), [
+    { k: 'name', lab: tr('Name on the canister'), v: r.name, max: 22 },
+    { k: 'iso', lab: tr('ISO (just for looks)'), v: String(r.iso), max: 4 },
+  ], (v) => { const o = { rolls: {} }; const nm = v.name.trim(); o.rolls[curRoll] = { name: nm && nm !== r.name ? nm : (r.custom ? r.name : FV.delete()), iso: parseInt(v.iso, 10) || r.iso }; return put(o).then(() => toast('Renamed')); });
 }
 
 /* a frame held up to the light */
@@ -961,23 +1023,23 @@ function showLiftMeta() {
   const f = liftM && frames[liftM.userData.id], box = $('liftmeta'), acts = $('lift-acts');
   if (!f) { box.classList.remove('on'); acts.classList.remove('on'); return; }
   box.textContent = '';
-  box.append(el('div', 'd', (md(f.date) || '—') + ' · FRAME ' + pad(numberOf(f))), el('div', 'c' + (f.caption ? '' : ' none'), f.caption || 'no words yet'));
+  box.append(el('div', 'd', (md(f.date) || '—') + (zh() ? ' · 第 ' + pad(numberOf(f)) + ' 格' : ' · FRAME ' + pad(numberOf(f)))), el('div', 'c' + (f.caption ? '' : ' none'), f.caption || tr('no words yet')));
   box.classList.add('on');
   acts.textContent = ''; acts.classList.add('on');
   const old = $('s-roll').querySelector('.capform'); if (old) old.remove();
   if (capOpen) { acts.classList.remove('on'); $('s-roll').appendChild(capForm(f)); return; }
-  const w = el('button', 'tool', 'write a line'); w.type = 'button'; w.onclick = (e) => { e.stopPropagation(); if (!needMe()) return; capOpen = true; showLiftMeta(); };
+  const w = el('button', 'tool', tr('write a line')); w.type = 'button'; w.onclick = (e) => { e.stopPropagation(); if (!needMe()) return; capOpen = true; showLiftMeta(); };
   const armed = delArm && Date.now() - delArm < 4000;
-  const x = el('button', 'tool', armed ? 'tap again to remove' : 'take it off the roll'); x.type = 'button';
+  const x = el('button', 'tool', tr(armed ? 'tap again to remove' : 'take it off the roll')); x.type = 'button';
   x.onclick = (e) => { e.stopPropagation(); if (!needMe()) return; if (!armed) { delArm = Date.now(); showLiftMeta(); return; } delArm = 0; removeFrame(f.id); };
   acts.append(w, x);
 }
 function capForm(f) {
   const fm = el('form', 'capform'); fm.autocomplete = 'off';
-  const c = el('input'); c.maxLength = 48; c.placeholder = 'a line for this frame'; c.value = f.caption || ''; c.setAttribute('aria-label', 'A line for this frame');
-  const d = el('input'); d.type = 'date'; d.value = f.date || ''; d.setAttribute('aria-label', 'Date taken');
+  const c = el('input'); c.maxLength = 48; c.placeholder = tr('a line for this frame'); c.value = f.caption || ''; c.setAttribute('aria-label', tr('A line for this frame'));
+  const d = el('input'); d.type = 'date'; d.value = f.date || ''; d.setAttribute('aria-label', tr('Date taken'));
   const r1 = el('div', 'r'); r1.append(c);
-  const r2 = el('div', 'r'), no = el('button', 'tool', 'cancel'), ok = el('button', 'tool main', 'save'); no.type = 'button'; ok.type = 'submit';
+  const r2 = el('div', 'r'), no = el('button', 'tool', tr('cancel')), ok = el('button', 'tool main', tr('save')); no.type = 'button'; ok.type = 'submit';
   r2.append(d, no, ok); fm.append(r1, r2);
   no.onclick = () => { capOpen = false; showLiftMeta(); };
   fm.onsubmit = (e) => {
@@ -1137,12 +1199,12 @@ function drawPrint() {
   if (!full[f.id]) getFull(f.id).then((s) => { if (s) img.src = s; });
   bp.append(el('i', 'pin'), img);
   const note = el('div', 'note'), N = D.notes[f.id];
-  note.appendChild(el('div', 'nd', 'BACK OF THE PRINT'));
+  note.appendChild(el('div', 'nd', tr('BACK OF THE PRINT')));
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f.date || '');
   note.appendChild(el('div', 'ndate', m ? m[2] + '/' + m[3] : '—'));
   if (noteEdit) {
-    const ta = el('textarea'); ta.maxLength = 300; ta.value = N ? N.text : ''; ta.placeholder = 'write something on the back'; ta.setAttribute('aria-label', 'Back of the print');
-    const acts = el('div', 'nacts'), no = el('button', null, 'CANCEL'), ok = el('button', 'main', 'DONE'); no.type = ok.type = 'button';
+    const ta = el('textarea'); ta.maxLength = 300; ta.value = N ? N.text : ''; ta.placeholder = tr('write something on the back'); ta.setAttribute('aria-label', tr('Back of the print'));
+    const acts = el('div', 'nacts'), no = el('button', null, tr('CANCEL')), ok = el('button', 'main', tr('DONE')); no.type = ok.type = 'button';
     no.onclick = (e) => { e.stopPropagation(); noteEdit = false; drawPrint(); };
     ok.onclick = (e) => {
       e.stopPropagation(); const t = ta.value.trim(), o = { notes: {} };
@@ -1152,9 +1214,9 @@ function drawPrint() {
     acts.append(no, ok); note.append(ta, acts);
     setTimeout(() => ta.focus(), 40);
   } else {
-    note.appendChild(el('div', 'nt' + (N ? '' : ' none'), N ? N.text : (f.caption ? f.caption + '\n\n' : '') + 'nothing on the back yet — tap to write'));
+    note.appendChild(el('div', 'nt' + (N ? '' : ' none'), N ? N.text : (f.caption ? f.caption + '\n\n' : '') + tr('nothing on the back yet — tap to write')));
     if (N && NAMES[N.by]) note.appendChild(el('div', 'nby', '— ' + NAMES[N.by]));
-    const dn = el('button', 'down', 'TAKE DOWN'); dn.type = 'button';
+    const dn = el('button', 'down', tr('TAKE DOWN')); dn.type = 'button';
     dn.onclick = (e) => {
       e.stopPropagation(); if (!needMe()) return;
       const id = f.id, o = { printed: {} }; o.printed[id] = FV.delete(); delete D.printed[id];
@@ -1183,7 +1245,7 @@ function modal(title, fields, onSave) {
     const i = x.area ? el('textarea') : el('input'); i.value = x.v || ''; if (x.max) i.maxLength = x.max;
     lab.appendChild(i); f.appendChild(lab); inputs[x.k] = i;
   });
-  const r = el('div', 'r'), no = el('button', 'tool', 'cancel'), ok = el('button', 'tool main', 'save'); no.type = 'button'; ok.type = 'submit';
+  const r = el('div', 'r'), no = el('button', 'tool', tr('cancel')), ok = el('button', 'tool main', tr('save')); no.type = 'button'; ok.type = 'submit';
   r.append(no, ok); f.appendChild(r);
   const close = () => { M.hidden = true; M.textContent = ''; };
   no.onclick = close;
@@ -1322,7 +1384,7 @@ function labels() {
     if (box.children.length !== 1) { box.textContent = ''; box.appendChild(el('span', 'on')); }
     const t = tool === 'erase' ? 'pencil' : tool, p = sheet.pens.find((x) => x.userData.tool === t), s = box.firstChild;
     if (portrait()) { sheet.pens[2].getWorldPosition(v3); v3.x = SX; v3.z += .3; } else { p.getWorldPosition(v3); v3.z += 1.15; } v3.project(camera); const q = [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight];
-    s.textContent = { circle: 'the red one circles', heart: 'the pink one draws hearts', pencil: 'the pencil rubs out' }[t];
+    s.textContent = tr({ circle: 'the red one circles', heart: 'the pink one draws hearts', pencil: 'the pencil rubs out' }[t]);
     s.style.left = q[0] + 'px'; s.style.top = (q[1] + 16) + 'px';
   }
 }
@@ -1367,10 +1429,62 @@ function refresh() {
   startLoop();
 }
 if (/[?&]debug\b/.test(location.search)) window.__dr = { camera, tray, strip, sheet, scr: (o, dz) => { o.getWorldPosition(v3); v3.z += dz || 0; v3.project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; } };
+/* ---------- switching language ---------- */
+const STATIC = {
+  'i-home': ['← our little world', '← 我们的小世界'],
+  'i-tag': ['some things<br>take time<br>to develop', '有些东西<br>需要时间<br>慢慢显影'],
+  'i-page': ['INSIDE · PAGE 1 OF 1', '信纸 · 第 1 页'],
+  'l-edit': ['EDIT', '改信'],
+  'to-table': ['to the darkroom', '进暗房'],
+  'i-h1': ['Four rolls, <i>one us</i>', '四卷胶卷，<i>一个我们</i>'],
+  'i-sub': ['four seasons of us, wound tight and waiting', '每个季节的我们，都卷好了在这里等着'],
+  'to-sheet': ['to the contact sheet', '去看印样'],
+  'roll-back': ['← back<span class="full"> to the table</span>', '← 回到桌上'],
+  'sheet-back': ['← back<span class="full"> to the table</span>', '← 回到桌上'],
+  'tray-back': ['← back<span class="full"> to the sheet</span>', '← 回到印样'],
+  'to-tray': ['now, let’s print them', '现在，去洗照片'],
+  'to-letter': ['back to the letter', '回到那封信'],
+  'loading': ['developing…', '显影中…'],
+};
+function zhFonts() {
+  if (!document.fonts) return Promise.resolve();
+  return Promise.race([Promise.all([
+    document.fonts.load('600 100px "Noto Serif SC"', '初见慢日子远方还是我们印样'),
+    document.fonts.load('40px "Long Cang"', '这卷还空着还剩：'),
+  ]), wait(3000)]).catch(() => {});
+}
+function applyLang() {
+  const z = zh();
+  document.documentElement.lang = z ? 'zh-CN' : 'en-CA';
+  document.title = z ? '暗房 No.7' : 'Darkroom No.7';
+  Object.keys(STATIC).forEach((id) => { const n = $(id); if (n) n.innerHTML = STATIC[id][z ? 1 : 0]; });
+  $('lang').textContent = z ? 'EN' : '中文';
+  renderWho();
+}
+function setLang(l) {
+  lang = l; try { localStorage.setItem('qzm-dr-lang', l); } catch (e) { /* fine */ }
+  applyLang();
+  const redo = () => {
+    if (GL) { cans.concat(tray.cans || []).forEach((c) => { c.userData.key = ''; relabel(c); }); strip.key = ''; sheet.key = ''; tray.printKey = ''; stackDraw(); }
+    if (view === 'letter') { if (typing) { clearTimeout(typing); typing = null; } $('l-body').removeAttribute('data-done'); renderLetter(); }
+    else if (view === 'table') { setHover(null); enterTableText(); }
+    else if (view === 'roll' && !liftM) buildStrip();
+    else if (view === 'sheet') { buildSheet(); renderChips(); sheetHint(); }
+    refresh();
+    if (liftM) showLiftMeta();
+    if (pviewId && !noteEdit) drawPrint();
+    setHint(hintKey);
+  };
+  redo();
+  if (zh()) zhFonts().then(redo);
+}
+$('lang').onclick = () => setLang(zh() ? 'en' : 'zh');
+applyLang();
 renderWho();
 async function boot() {
   if (GL) {
     try { await Promise.race([Promise.all(['italic 100px "Instrument Serif"', '30px "IBM Plex Mono"', '40px "Reenie Beanie"'].map((f) => document.fonts.load(f))), wait(2500)]); } catch (e) { /* fine */ }
+    if (zh()) await zhFonts();
     cans.forEach((c) => { c.userData.key = ''; relabel(c); });
     document.fonts.ready.then(() => { cans.forEach((c) => { c.userData.key = ''; relabel(c); }); strip.key = ''; if (view === 'roll' && !liftM) buildStrip(); });
   } else banner('This needs WebGL — the table can’t be drawn in this browser.');
